@@ -2,54 +2,52 @@
 require_once __DIR__ . '/../config/db.php';
 
 $titre = 'Liste des clients';
-$menu = 'clients';
 
-$clients = db()->query('SELECT id, nom, prenom, telephone, ville FROM client ORDER BY id DESC')->fetchAll();
+$clients = db()->query(
+    'SELECT id, nom, prenom, email, telephone, ville, date_permis FROM client ORDER BY id'
+)->fetchAll();
 
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="mb-5">
-    <a href="<?= BASE_URL ?>/clients/create.php"
-       class="inline-block bg-blue-600 text-white text-sm font-medium px-4 py-2 rounded-md hover:bg-blue-700">
-        Nouveau client
-    </a>
-</div>
+<a href="<?= BASE_URL ?>/clients/create.php"
+   class="inline-block bg-blue-600 text-white text-sm px-4 py-2 rounded mb-4 hover:bg-blue-700">
+    Nouveau client
+</a>
 
-<div class="overflow-x-auto">
-    <table class="tableau">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Nom</th>
-                <th>Prénom</th>
-                <th>Téléphone</th>
-                <th>Ville</th>
-                <th class="text-right">Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php foreach ($clients as $client): ?>
-                <tr>
-                    <td><?= e($client['id']) ?></td>
-                    <td class="font-medium"><?= e($client['nom']) ?></td>
-                    <td><?= e($client['prenom']) ?></td>
-                    <td><?= e($client['telephone']) ?></td>
-                    <td><?= e($client['ville']) ?></td>
-                    <td class="text-right whitespace-nowrap space-x-2">
-                        <a href="<?= BASE_URL ?>/clients/edit.php?id=<?= urlencode((string) $client['id']) ?>"
-                           class="inline-block bg-blue-600 text-white text-xs font-medium px-3 py-1.5 rounded hover:bg-blue-700">
-                            Modifier
-                        </a>
-                        <a href="<?= BASE_URL ?>/clients/delete.php?id=<?= urlencode((string) $client['id']) ?>"
-                           class="inline-block bg-red-600 text-white text-xs font-medium px-3 py-1.5 rounded hover:bg-red-700">
-                            Supprimer
-                        </a>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-        </tbody>
-    </table>
-</div>
+<table class="w-full text-left text-sm">
+    <tr class="border-b font-semibold">
+        <th class="py-2 pr-3">ID</th>
+        <th class="pr-3">Nom</th>
+        <th class="pr-3">Prénom</th>
+        <th class="pr-3">E-mail</th>
+        <th class="pr-3">Téléphone</th>
+        <th class="pr-3">Ville</th>
+        <th class="pr-3">Permis</th>
+        <th>Actions</th>
+    </tr>
+    <?php foreach ($clients as $client): ?>
+        <tr class="border-b">
+            <td class="py-2 pr-3"><?= e($client['id']) ?></td>
+            <td class="pr-3"><?= e($client['nom']) ?></td>
+            <td class="pr-3"><?= e($client['prenom']) ?></td>
+            <td class="pr-3"><?= e($client['email']) ?></td>
+            <td class="pr-3"><?= e($client['telephone']) ?></td>
+            <td class="pr-3"><?= e($client['ville']) ?></td>
+            <td class="pr-3"><?= e($client['date_permis']) ?></td>
+            <td class="whitespace-nowrap">
+                <a href="<?= BASE_URL ?>/clients/edit.php?id=<?= e($client['id']) ?>"
+                   class="bg-blue-600 text-white text-xs px-2 py-1 rounded hover:bg-blue-700">Modifier</a>
+
+                <form method="post" action="<?= BASE_URL ?>/clients/delete.php" class="inline"
+                      onsubmit="return confirm('Supprimer ce client ?');">
+                    <input type="hidden" name="id" value="<?= e($client['id']) ?>">
+                    <button type="submit"
+                            class="bg-red-600 text-white text-xs px-2 py-1 rounded hover:bg-red-700">Supprimer</button>
+                </form>
+            </td>
+        </tr>
+    <?php endforeach; ?>
+</table>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
