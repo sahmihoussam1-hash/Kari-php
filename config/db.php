@@ -5,6 +5,7 @@
  */
 
 // Paramètres de connexion (XAMPP en local : root, sans mot de passe).
+const BASE_URL = '/kraya-php';
 const DB_HOST = 'localhost';
 const DB_NAME = 'kraya';
 const DB_USER = 'root';
