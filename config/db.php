@@ -1,0 +1,52 @@
+<?php
+/**
+ * config/db.php : connexion PDO et fonctions communes (US-01).
+ * Toutes les pages du projet incluent ce fichier avec require_once.
+ */
+
+// Paramètres de connexion (XAMPP en local : root, sans mot de passe).
+const DB_HOST = 'localhost';
+const DB_NAME = 'kraya';
+const DB_USER = 'root';
+const DB_PASS = '';
+
+/**
+ * Retourne l'instance PDO, créée une seule fois.
+ * En cas d'échec, l'utilisateur voit un message générique :
+ * le détail technique va dans le journal d'erreurs, jamais à l'écran.
+ */
+function db(): PDO
+{
+    static $pdo = null;
+
+    if ($pdo === null) {
+        try {
+            $dsn = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4';
+            $pdo = new PDO($dsn, DB_USER, DB_PASS, [
+                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES   => false,
+            ]);
+        } catch (PDOException $ex) {
+            error_log('Connexion base impossible : ' . $ex->getMessage());
+            http_response_code(500);
+            echo '<p>Le service est momentanément indisponible. Merci de réessayer plus tard.</p>';
+            exit;
+        }
+    }
+
+    return $pdo;
+}
+
+/** Redirige vers une autre page, puis arrête le script. */
+function redirect(string $url): void
+{
+    header('Location: ' . $url);
+    exit;
+}
+
+/** Protège un texte avant de l'afficher (neutralise le XSS). */
+function e($valeur): string
+{
+    return htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
+}
