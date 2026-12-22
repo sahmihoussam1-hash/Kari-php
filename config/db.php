@@ -1,3 +1,4 @@
+
 <?php
 /**
  * config/db.php : connexion PDO et fonctions communes (US-01).
@@ -50,4 +51,18 @@ function redirect(string $url): void
 function e($valeur): string
 {
     return htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
+}
+/** Convertit des centimes en texte lisible : 25000 devient « 250,00 DH ». */
+function dh($centimes): string
+{
+    return number_format($centimes / 100, 2, ',', ' ') . ' DH';
+}
+
+/** Vérifie qu'un texte est une vraie date au format AAAA-MM-JJ. */
+function date_valide(string $date): bool
+{
+    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $m)) {
+        return false;
+    }
+    return checkdate((int) $m[2], (int) $m[3], (int) $m[1]);
 }

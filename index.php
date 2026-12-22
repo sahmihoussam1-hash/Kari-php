@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__ . '/config/db.php';
-
 $titre = 'Tableau de bord';
 $menu = 'accueil';
 
