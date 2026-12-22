@@ -86,7 +86,76 @@ Le fichier `config/db.php` centralise la connexion à la base. Toutes les pages 
 
 ## 6. US-02 : CRUD clients et véhicules
 
-*À venir.*
+### Ce qui a été fait
+
+Pages de gestion des clients et des véhicules : liste, ajout, modification et suppression. Chaque entité a son dossier et ses quatre pages.
+
+| Action | Clients | Véhicules |
+|---|---|---|
+| Liste | `clients/index.php` | `vehicules/index.php` |
+| Ajout | `clients/create.php` | `vehicules/create.php` |
+| Modification | `clients/edit.php` | `vehicules/edit.php` |
+| Suppression | `clients/delete.php` | `vehicules/delete.php` |
+
+Toutes les pages utilisent `config/db.php` (connexion PDO) et le gabarit commun `includes/header.php` / `includes/footer.php`, qui contient le menu et Tailwind (CDN).
+
+### Règles de validation
+
+La validation est faite **côté serveur** en PHP, avec `filter_var` et des expressions régulières. Le formulaire est réaffiché avec les valeurs saisies et la liste des erreurs en haut.
+
+| Champ | Règle | Outil |
+|---|---|---|
+| Nom, prénom | 2 à 40 caractères | `mb_strlen` |
+| Téléphone | `06XXXXXXXX` | `preg_match('/^06[0-9]{8}$/')` |
+| E-mail | Facultatif, format valide | `filter_var(..., FILTER_VALIDATE_EMAIL)` |
+| Date du permis | Date réelle `AAAA-MM-JJ` | `preg_match` et `checkdate` |
+| Immatriculation | `12345-A-6` | `preg_match('/^[0-9]{5}-[A-Z]-[0-9]$/')` |
+| Année | Entier de 1990 à 2026 | `filter_var` avec `min_range` et `max_range` |
+| Carburant | Valeur d'une liste fixe | `in_array` |
+| Prix par jour | Entier de 20000 à 80000 centimes | `filter_var` avec `min_range` et `max_range` |
+| Kilométrage | Entier supérieur ou égal à 0 | `filter_var` avec `min_range` |
+
+Les montants sont saisis **directement en centimes**, comme le demande le brief, et affichés en dirhams dans les listes (`number_format($prix / 100, 2, ',', ' ')`).
+
+### Suppression protégée
+
+Avant de supprimer un client, la page compte ses réservations avec une requête `SELECT COUNT(*)` préparée. Pour un véhicule, elle compte ses réservations **et** ses entretiens. Si le compte est supérieur à 0, la suppression est refusée avec un message clair, sans plantage. La clé étrangère `ON DELETE RESTRICT` de la base constitue une seconde protection si le code était contourné.
+
+Le bouton Supprimer envoie un formulaire en **POST** (et non un lien), avec une confirmation dans le navigateur : une suppression ne peut donc pas être déclenchée par une simple adresse.
+
+### Sécurité
+
+- Toutes les requêtes utilisent `prepare()` et `execute()` avec des paramètres nommés (`:nom`, `:id`...). Aucune variable n'est concaténée dans le SQL.
+- Tout ce qui est affiché passe par `e()` (`htmlspecialchars`).
+- L'identifiant reçu dans l'adresse ou dans le formulaire est vérifié avec `filter_var(..., FILTER_VALIDATE_INT)`.
+- Une violation de contrainte d'unicité (téléphone ou immatriculation déjà utilisé) est détectée avec le code SQLSTATE `23000` et transformée en message clair. Toute autre erreur est écrite dans le journal et l'utilisateur voit un message générique.
+
+### Jeu d'essai et cas d'erreur provoqués
+
+**Client : formulaire vide.** La liste des erreurs apparaît en haut du formulaire.
+
+![Erreurs de validation client](docs/captures/us02_vehicule_erreurs.png.png)
+
+**Client : tentative d'injection SQL dans le champ nom** (`Robert'); DROP TABLE client;--`). La requête préparée enregistre le texte tel quel : la table n'est pas touchée.
+
+![Injection neutralisée](docs/captures/us02_injection_neutralisee.png)
+
+**Client : modification avec un téléphone invalide.**
+
+![Erreur de modification client](docs/captures/us02_client_modif_erreur.png)
+
+**Client : suppression refusée.** Le client 1 a des réservations.
+
+![Suppression de client refusée](docs/captures/us02_suppression_refusee.png)
+
+**Véhicule : formulaire vide.**
+
+![Erreurs de validation véhicule](docs/captures/us02_vehicule_erreurs.png)
+
+**Véhicule : modification avec un prix hors limites** (`100000`).
+
+![Erreur de modification véhicule](docs/captures/us02_vehicule_modif_erreur.png)
+
 
 ## 7. US-03 : CRUD réservations
 
@@ -105,3 +174,4 @@ Le fichier `config/db.php` centralise la connexion à la base. Toutes les pages 
 - **Deux installations de XAMPP** (`C:\xampp` et `C:\Desktop`) lançaient chacune leur Apache et leur MySQL sur les mêmes ports (80 et 3306). Résolution : identifier le programme qui occupait le port avec `Get-NetTCPConnection`, arrêter les anciens processus, puis n'utiliser que le panneau de `C:\xampp`.
 - **Un service MySQL 8.4 installé avant XAMPP** occupait aussi le port 3306. Résolution : l'arrêter et le passer en démarrage manuel.
 - **Deux copies du dépôt** sur le PC : le travail se fait uniquement dans `C:\xampp\htdocs\kraya-php`, seul dossier servi par Apache.
+- **Faute de nom de table** : une requête cherchait `clients` au lieu de `client`. L'erreur PDO brute s'est affichée à l'écran, avec le chemin du serveur. Cela montre pourquoi les requêtes doivent être entourées d'un `try / catch` avec un message générique (traité en US-05).
