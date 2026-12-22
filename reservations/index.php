@@ -10,20 +10,20 @@ if($_SERVER ['REQUEST_METHOD'] === 'POST' && isset($_POST ['reservation_id'], $_
     $reservationId = filter_input(INPUT_POST, 'reservation_id', FILTER_VALIDATE_INT);
     $nouveauStatut = trim($_POST ['statut']);
 
-    if (!$reservationId || $reservationId <= 0 || !in_array($nouveauStatut, $statusAutorises, true)) {
+    if (!$reservationId || $reservationId <= 0 || !in_array($nouveauStatut, $statutsAutorises, true)) {
         $erreurs [] = 'Demande de changement de statut invalide.';
     } else {
         try {
-            $stmt = $pdo->prepare('UPDATE reservation SET statut = statut WHERE id = :id');
-            $stmt->execute( [
-                'statut' => $nouveauStatut,
-                'id'     => $reservationId,
-            ]);
+           $stmt = $pdo->prepare('UPDATE reservation SET statut = :statut WHERE id = :id');
+$stmt->execute([
+    'statut' => $nouveauStatut,
+    'id'     => $reservationId,
+]);
             redirect(BASE_URL . '/reservations/index.php');
-            } catch (PDOException $ex) {
-                error_log('Erreur mise a jour statut reservation :'. $ex->getMessage());
-                $erreurs [] = 'Impossible de modiifer le statut pour le moment.';
-            }
+          } catch (PDOException $ex) {
+    error_log('Modification statut : ' . $ex->getMessage());
+    $erreurs[] = 'Impossible de modifier le statut pour le moment.';
+}
     }
 }
 
