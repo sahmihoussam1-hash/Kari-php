@@ -1,4 +1,4 @@
-# Kraya : application web de gestion de location de voitures
+ Kraya : application web de gestion de location de voitures
 
 Application web en **PHP procédural** connectée à **MySQL via PDO** pour l'agence de location Kraya (Nador). Elle permet de gérer les clients, les véhicules, les réservations, les paiements et les entretiens, de façon sécurisée (requêtes préparées, protection XSS).
 
@@ -131,8 +131,6 @@ Le bouton Supprimer envoie un formulaire en **POST** (et non un lien), avec une 
 - Une violation de contrainte d'unicité (téléphone ou immatriculation déjà utilisé) est détectée avec le code SQLSTATE `23000` et transformée en message clair. Toute autre erreur est écrite dans le journal et l'utilisateur voit un message générique.
 
 ### Jeu d'essai et cas d'erreur provoqués
-
-**Client : formulaire vide.** La liste des erreurs apparaît en haut du formulaire.
 
 ![Erreurs de validation client](docs/captures/us02_vehicule_erreurs.png.png)
 
