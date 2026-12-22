@@ -174,3 +174,4 @@ Le bouton Supprimer envoie un formulaire en **POST** (et non un lien), avec une 
 - **Deux installations de XAMPP** (`C:\xampp` et `C:\Desktop`) lançaient chacune leur Apache et leur MySQL sur les mêmes ports (80 et 3306). Résolution : identifier le programme qui occupait le port avec `Get-NetTCPConnection`, arrêter les anciens processus, puis n'utiliser que le panneau de `C:\xampp`.
 - **Un service MySQL 8.4 installé avant XAMPP** occupait aussi le port 3306. Résolution : l'arrêter et le passer en démarrage manuel.
 - **Deux copies du dépôt** sur le PC : le travail se fait uniquement dans `C:\xampp\htdocs\kraya-php`, seul dossier servi par Apache.
+- **Faute de nom de table** : une requête cherchait `clients` au lieu de `client`. L'erreur PDO brute s'est affichée à l'écran, avec le chemin du serveur. Cela montre pourquoi les requêtes doivent être entourées d'un `try / catch` avec un message générique (traité en US-05).
