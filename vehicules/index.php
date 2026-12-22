@@ -13,8 +13,8 @@ try {
          FROM vehicule ORDER BY id'
     )->fetchAll();
 } catch (PDOException $ex) {
-    error_log('Erreur lecture véhicules : ' . $ex->getMessage());
-    $erreurs[] = 'Impossible de charger les véhicules pour le moment.';
+    error_log('...' . $ex->getMessage());
+        $erreurs[] = 'Impossible de modifier le statut pour le moment. ';
 }
 
 require_once __DIR__ . '/../includes/header.php';

@@ -159,7 +159,34 @@ Le bouton Supprimer envoie un formulaire en **POST** (et non un lien), avec une 
 
 ## 7. US-03 : CRUD réservations
 
-*À venir.*
+
+### Ce qui est fait
+- Liste des réservations avec **jointures** : nom du client et immatriculation du véhicule (tables `reservation`, `client`, `vehicule`).
+- Création d'une réservation avec listes déroulantes remplies depuis la base.
+- Modification du **statut** directement depuis la liste (`enattente`, `confirmee`, `encours`, `terminee`, `annulee`).
+
+### Règles de validation
+| Champ | Règle |
+|---|---|
+| Client, véhicule | entier valide, et doit exister en base |
+| Dates | format `AAAA-MM-JJ`, date réelle, **date de fin strictement après la date de début** |
+| Prix par jour appliqué | entier entre 20 000 et 80 000 centimes |
+| Caution | entier entre 0 et 500 000 centimes |
+| Statut | doit être dans la liste autorisée |
+| Chevauchement | un véhicule ne peut pas avoir deux réservations (non annulées) sur les mêmes jours |
+
+### Choix techniques
+- Le prix par jour est saisi à la réservation (`prix_jour_applique`) : il garde le prix négocié même si le tarif du véhicule change ensuite.
+- Un montant est toujours en centimes en base, et converti en DH à l'affichage.
+- Le contrôle de chevauchement utilise : `date_debut < :fin AND date_fin > :debut AND statut <> 'annulee'`.
+- Les requêtes sont préparées (PDO), les affichages passent par `e()`, et les erreurs de base sont attrapées par `try/catch` avec un message générique.
+
+### Captures
+![Liste des réservations](docs/captures/us03_liste.png)
+![Date de fin avant la date de début](docs/captures/us03_dates_erreur.png)
+![Chevauchement refusé](docs/captures/us03_chevauchement.png)
+![Création réussie](docs/captures/us03_creation_ok.png)
+![Statut modifié](docs/captures/us03_statut_modifie.png)
 
 ## 8. US-04 : paiements et entretiens
 
@@ -175,3 +202,4 @@ Le bouton Supprimer envoie un formulaire en **POST** (et non un lien), avec une 
 - **Un service MySQL 8.4 installé avant XAMPP** occupait aussi le port 3306. Résolution : l'arrêter et le passer en démarrage manuel.
 - **Deux copies du dépôt** sur le PC : le travail se fait uniquement dans `C:\xampp\htdocs\kraya-php`, seul dossier servi par Apache.
 - **Faute de nom de table** : une requête cherchait `clients` au lieu de `client`. L'erreur PDO brute s'est affichée à l'écran, avec le chemin du serveur. Cela montre pourquoi les requêtes doivent être entourées d'un `try / catch` avec un message générique (traité en US-05).
+- **Erreur** : `SQLSTATE[HY093] Invalid parameter number` : dans le `UPDATE`, j'avais écrit `SET statut = statut` au lieu de `SET statut = :statut`. Le paramètre nommé du tableau de `execute()` n'existait pas dans la requête. Corrigé en nommant le paramètre `:statut`.
