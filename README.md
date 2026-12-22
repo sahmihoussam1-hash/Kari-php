@@ -183,9 +183,8 @@ Le bouton Supprimer envoie un formulaire en **POST** (et non un lien), avec une 
 
 ### Captures
 ![Liste des réservations](docs/captures/us03_liste.png)
-![Date de fin avant la date de début](docs/captures/us03_dates_erreur.png)
-![Chevauchement refusé](docs/captures/us03_chevauchement.png)
-![Création réussie](docs/captures/us03_creation_ok.png)
+![Création réservation OK](docs/captures/us03_creation_ok.png)
+![Erreur dates réservation](docs/captures/us03_dates_erreur.png)
 ![Statut modifié](docs/captures/us03_statut_modifie.png)
 
 ## 8. US-04 : paiements et entretiens
