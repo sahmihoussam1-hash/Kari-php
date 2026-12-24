@@ -187,7 +187,22 @@ Le bouton Supprimer envoie un formulaire en **POST** (et non un lien), avec une 
 
 ## 8. US-04 : paiements et entretiens
 
-*À venir.*
+### Paiements
+- Page `paiements/index.php?reservation_id=N` : résumé de la réservation (client, véhicule, prix total, déjà payé, reste à payer) et liste de ses paiements.
+- Ajout d'un paiement : date, montant en centimes, mode (`especes`, `carte`, `virement`).
+- **Règle métier** : le total payé ne peut pas dépasser le prix de la réservation. Le prix total se calcule (`DATEDIFF(date_fin, date_debut) × prix_jour_applique`), le total payé vient d'un `SUM(montant)` en base, et un montant supérieur au reste est refusé. Un paiement sur une réservation annulée est aussi refusé.
+- La fonction `reservation_resume()` (dans `config/db.php`) est partagée par les deux pages.
+
+### Entretiens
+- Liste des entretiens avec filtre par véhicule et coût total des lignes affichées.
+- Ajout d'un entretien : véhicule, type (2 à 40 caractères), date prévue, date réalisée (facultative), coût en centimes (0 ou plus).
+
+![Paiements d'une réservation](docs/captures/us04_paiements_liste.png)
+![Paiement trop élevé](docs/captures/us04_paiement_depasse.png)
+![Paiement accepté](docs/captures/us04_paiement_ok.png)
+![Historique des entretiens](docs/captures/us04_entretiens_historique.png)
+![Erreurs du formulaire entretien](docs/captures/us04_entretien_erreur.png)
+![Entretien enregistré](docs/captures/us04_entretien_ok.png)
 
 ## 9. US-05 : sécurité et gestion des erreurs
 
@@ -200,3 +215,4 @@ Le bouton Supprimer envoie un formulaire en **POST** (et non un lien), avec une 
 - **Deux copies du dépôt** sur le PC : le travail se fait uniquement dans `C:\xampp\htdocs\kraya-php`, seul dossier servi par Apache.
 - **Faute de nom de table** : une requête cherchait `clients` au lieu de `client`. L'erreur PDO brute s'est affichée à l'écran, avec le chemin du serveur. Cela montre pourquoi les requêtes doivent être entourées d'un `try / catch` avec un message générique (traité en US-05).
 - **Erreur** : `SQLSTATE[HY093] Invalid parameter number` : dans le `UPDATE`, j'avais écrit `SET statut = statut` au lieu de `SET statut = :statut`. Le paramètre nommé du tableau de `execute()` n'existait pas dans la requête. Corrigé en nommant le paramètre `:statut`.
+ - **Une page affichait** : « Not Found » alors que le fichier existait. Cause : deux installations de XAMPP sur le PC, et l'ancienne (`C:\Desktop`) avait repris le port 80. J'ai identifié le programme qui écoutait avec `Get-NetTCPConnection` et `Get-Process`, arrêté l'ancien Apache, puis relancé celui de `C:\xampp`.
