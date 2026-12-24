@@ -5,33 +5,40 @@ $titre = 'Modifier un véhicule';
 $erreurs = [];
 $carburants = ['diesel', 'essence', 'hybride', 'electrique'];
 
-// 1. L'id f l adresse khaso ikun integer positif
+// 1. L'identifiant dans l'adresse doit être un entier positif
 $id = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT);
 if ($id === false || $id < 1) {
     redirect(BASE_URL . '/vehicules/index.php');
 }
 
-// 2. le véhicule (requête préparée)
-$requete = db()->prepare('SELECT * FROM vehicule WHERE id = :id');
-$requete->execute(['id' => $id]);
-$vehicule = $requete->fetch();
+// 2. Chargement du véhicule (requête préparée, protégée)
+$vehicule = null;
+try {
+    $requete = db()->prepare('SELECT * FROM vehicule WHERE id = :id');
+    $requete->execute(['id' => $id]);
+    $vehicule = $requete->fetch();
+} catch (PDOException $ex) {
+    error_log('Lecture véhicule : ' . $ex->getMessage());
+    $erreurs[] = 'Impossible de charger ce véhicule pour le moment.';
+}
 
-if (!$vehicule) {
+// Véhicule introuvable (et pas d'erreur de base) : retour à la liste
+if (!$vehicule && empty($erreurs)) {
     redirect(BASE_URL . '/vehicules/index.php');
 }
 
-// 3. f lwle le formulaire contient les valeurs dyal base
-$immatriculation = $vehicule['immatriculation'];
-$marque          = $vehicule['marque'];
-$modele          = $vehicule['modele'];
-$annee           = $vehicule['annee'];
-$carburant       = $vehicule['carburant'];
-$couleur         = $vehicule['couleur'];
-$prix_jour       = $vehicule['prix_jour'];
-$kilometrage     = $vehicule['kilometrage'];
+// 3. Au départ, le formulaire contient les valeurs de la base
+$immatriculation = $vehicule['immatriculation'] ?? '';
+$marque          = $vehicule['marque'] ?? '';
+$modele          = $vehicule['modele'] ?? '';
+$annee           = $vehicule['annee'] ?? '';
+$carburant       = $vehicule['carburant'] ?? '';
+$couleur         = $vehicule['couleur'] ?? '';
+$prix_jour       = $vehicule['prix_jour'] ?? '';
+$kilometrage     = $vehicule['kilometrage'] ?? '';
 
-// 4. Formulaire envoyé : kankhdo chnu kteb l'utilisateur 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+// 4. Formulaire envoyé : on prend ce que l'utilisateur a tapé
+if ($vehicule && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $immatriculation = trim($_POST['immatriculation'] ?? '');
     $marque          = trim($_POST['marque'] ?? '');
     $modele          = trim($_POST['modele'] ?? '');
@@ -97,6 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
@@ -108,48 +116,52 @@ require_once __DIR__ . '/../includes/header.php';
     </ul>
 <?php endif; ?>
 
-<form method="post" class="max-w-md space-y-3 text-sm">
-    <div>
-        <label class="block mb-1">Immatriculation (12345-A-6)</label>
-        <input type="text" name="immatriculation" value="<?= e($immatriculation) ?>" class="w-full border rounded px-3 py-2">
-    </div>
-    <div>
-        <label class="block mb-1">Marque</label>
-        <input type="text" name="marque" value="<?= e($marque) ?>" class="w-full border rounded px-3 py-2">
-    </div>
-    <div>
-        <label class="block mb-1">Modèle</label>
-        <input type="text" name="modele" value="<?= e($modele) ?>" class="w-full border rounded px-3 py-2">
-    </div>
-    <div>
-        <label class="block mb-1">Année</label>
-        <input type="text" name="annee" value="<?= e($annee) ?>" class="w-full border rounded px-3 py-2">
-    </div>
-    <div>
-        <label class="block mb-1">Carburant</label>
-        <select name="carburant" class="w-full border rounded px-3 py-2">
-            <option value="">Choisir...</option>
-            <?php foreach ($carburants as $c): ?>
-                <option value="<?= e($c) ?>" <?= $c === $carburant ? 'selected' : '' ?>><?= e($c) ?></option>
-            <?php endforeach; ?>
-        </select>
-    </div>
-    <div>
-        <label class="block mb-1">Couleur</label>
-        <input type="text" name="couleur" value="<?= e($couleur) ?>" class="w-full border rounded px-3 py-2">
-    </div>
-    <div>
-        <label class="block mb-1">Prix par jour (en centimes, 20000 à 80000)</label>
-        <input type="text" name="prix_jour" value="<?= e($prix_jour) ?>" class="w-full border rounded px-3 py-2">
-    </div>
-    <div>
-        <label class="block mb-1">Kilométrage</label>
-        <input type="text" name="kilometrage" value="<?= e($kilometrage) ?>" class="w-full border rounded px-3 py-2">
-    </div>
-    <div class="pt-2">
-        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Enregistrer</button>
-        <a href="<?= BASE_URL ?>/vehicules/index.php" class="bg-gray-200 px-4 py-2 rounded hover:bg-gray-300">Annuler</a>
-    </div>
-</form>
+<?php if ($vehicule): ?>
+    <form method="post" class="max-w-md space-y-3 text-sm">
+        <div>
+            <label class="block mb-1">Immatriculation (12345-A-6)</label>
+            <input type="text" name="immatriculation" value="<?= e($immatriculation) ?>" class="w-full border rounded px-3 py-2">
+        </div>
+        <div>
+            <label class="block mb-1">Marque</label>
+            <input type="text" name="marque" value="<?= e($marque) ?>" class="w-full border rounded px-3 py-2">
+        </div>
+        <div>
+            <label class="block mb-1">Modèle</label>
+            <input type="text" name="modele" value="<?= e($modele) ?>" class="w-full border rounded px-3 py-2">
+        </div>
+        <div>
+            <label class="block mb-1">Année</label>
+            <input type="text" name="annee" value="<?= e($annee) ?>" class="w-full border rounded px-3 py-2">
+        </div>
+        <div>
+            <label class="block mb-1">Carburant</label>
+            <select name="carburant" class="w-full border rounded px-3 py-2">
+                <option value="">Choisir...</option>
+                <?php foreach ($carburants as $c): ?>
+                    <option value="<?= e($c) ?>" <?= $c === $carburant ? 'selected' : '' ?>><?= e($c) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div>
+            <label class="block mb-1">Couleur</label>
+            <input type="text" name="couleur" value="<?= e($couleur) ?>" class="w-full border rounded px-3 py-2">
+        </div>
+        <div>
+            <label class="block mb-1">Prix par jour (en centimes, 20000 à 80000)</label>
+            <input type="text" name="prix_jour" value="<?= e($prix_jour) ?>" class="w-full border rounded px-3 py-2">
+        </div>
+        <div>
+            <label class="block mb-1">Kilométrage</label>
+            <input type="text" name="kilometrage" value="<?= e($kilometrage) ?>" class="w-full border rounded px-3 py-2">
+        </div>
+        <div class="pt-2">
+            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Enregistrer</button>
+            <a href="<?= BASE_URL ?>/vehicules/index.php" class="bg-gray-200 px-4 py-2 rounded hover:bg-gray-300">Annuler</a>
+        </div>
+    </form>
+<?php else: ?>
+    <a href="<?= BASE_URL ?>/vehicules/index.php" class="text-blue-600 underline text-sm">Retour à la liste</a>
+<?php endif; ?>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
