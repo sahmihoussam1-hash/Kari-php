@@ -66,3 +66,19 @@ function date_valide(string $date): bool
     }
     return checkdate((int) $m[2], (int) $m[3], (int) $m[1]);
 }
+
+// resume d une reservation : client,vehicule,prixtotal,total paye,renvoi falase s il n existe pas 
+function reservation_resume(int $id)
+{
+    $requete = db()->prepare(
+        'SELECT r.id, r.statut, c.nom, c.prenom, v.immatriculation,
+        DATEDIFF(r.date_fin, r.date_debut) * r.prix_jour_applique AS prix_total,
+        COALESCE((SELECT SUM(p.montant) FROM paiement p WHERE p.reservation_id = r.id), 0) AS total_paye
+         FROM reservation r
+         JOIN client c ON c.id = r.client_id
+         JOIN vehicule v ON v.id = r.vehicule_id
+         WHERE r.id = :id'
+    );
+    $requete->execute(['id' => $id]);
+    return $requete->fetch();
+   }
