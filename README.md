@@ -221,7 +221,11 @@ Le bouton Supprimer envoie un formulaire en **POST** (et non un lien), avec une 
 
 ## 9. US-05 : sécurité et gestion des erreurs
 
-*À venir.*
+- **Recherche clients avec `LIKE` préparé** : filtrage des clients via requête préparée PDO (`WHERE nom LIKE :q OR prenom LIKE :q`) avec échappement/paramétrage des jokers côté PHP, sans concaténation directe de la saisie utilisateur.
+- **Injection SQL neutralisée** : toutes les lectures et écritures (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) passent par `$pdo->prepare()` et `execute()` avec paramètres nommés.
+- **Protection XSS** : échappement systématique des sorties HTML via la fonction `e()` (`htmlspecialchars`), y compris sur les messages d'erreur et les termes de recherche réaffichés.
+- **Gestion des erreurs génériques** : blocs `try / catch (PDOException $ex)` qui journalisent le détail technique via `error_log()` et affichent un message générique à l'écran (aucune trace SQL exposée).
+- **Intégrité métier & flux** : validation stricte des types/bornes (`FILTER_VALIDATE_INT`, dates `Y-m-d` avec `date_fin > date_debut`, listes fermées de statuts) et redirection **PRG** après `POST`.
 
 ## 10. Difficultés rencontrées
 
