@@ -28,6 +28,14 @@ C:\xampp\mysql\bin\mysql.exe -u root -e "source sql/schema.sql"
 
 4. Ouvrir `http://localhost/kraya-php/` dans le navigateur.
 
+### Import de la base
+Depuis la racine du projet :
+
+             C:/xampp/mysql/bin/mysql.exe -u root -e "source sql/schema.sql"
+            C:/xampp/mysql/bin/mysql.exe -u root --default-character-set=utf8mb4 -e "source sql/seed.sql"
+
+            `schema.sql` crée la base `kraya` et ses 5 tables, `seed.sql` la remplit avec un jeu d'essai, `kraya_export.sql` est un export complet de la base.
+            Le style utilise Tailwind via CDN : une connexion Internet est nécessaire pour l'affichage.
 ## 3. Architecture
 
 ```
@@ -65,14 +73,19 @@ Le fichier `config/db.php` centralise la connexion à la base. Toutes les pages 
 | `redirect($url)` | Redirige vers une autre page, puis arrête le script |
 | `e($valeur)` | Applique `htmlspecialchars` pour neutraliser le XSS à l'affichage |
 
-### Choix techniques
+## 10. Choix techniques
 
-- **`PDO::ERRMODE_EXCEPTION`** : une erreur SQL lance une exception, que l'on peut attraper avec `try / catch` au lieu de la laisser passer en silence.
-- **`PDO::FETCH_ASSOC`** : les résultats sont des tableaux associatifs (`$ligne['nom']`), plus lisibles.
-- **`PDO::ATTR_EMULATE_PREPARES => false`** : les requêtes préparées sont exécutées par MySQL lui-même, ce qui renforce la protection contre l'injection SQL.
-- **`charset=utf8mb4`** : les accents et les caractères spéciaux sont enregistrés correctement.
-- **Connexion unique** (`static`) : une seule connexion est ouverte par page, quel que soit le nombre d'appels à `db()`.
-- **Message d'erreur générique** : en cas d'échec de connexion, le détail technique va dans le journal d'erreurs (`error_log`) et l'utilisateur voit seulement un message neutre, sans identifiants.
+- **PHP procédural et PDO** : une instance unique via `db()` (exceptions activées, émulation des requêtes préparées désactivée).
+- **Requêtes préparées partout** : aucune variable n'est collée dans le SQL.
+- **Affichage sûr** : toute donnée affichée passe par `e()` (`htmlspecialchars`).
+- **Montants en centimes entiers** : pas d'erreurs d'arrondi, conversion en DH à l'affichage avec `dh()`.
+- **Prix total non stocké** : calculé avec `DATEDIFF(date_fin, date_debut) × prix_jour_applique`, il ne peut pas devenir faux si les dates changent.
+- **Prix par jour appliqué** : saisi à la réservation, il garde le prix du jour même si le tarif du véhicule change.
+- **Pas de suppression de réservation** : on l'annule avec le statut `annulee`, ce qui protège l'historique et les paiements.
+- **Clés étrangères** : `ON DELETE RESTRICT` pour client et véhicule, `ON DELETE CASCADE` pour les paiements d'une réservation.
+- **Suppression par formulaire POST** avec confirmation, jamais par un simple lien.
+- **Redirection après POST** (`redirect()`) pour éviter le double envoi du formulaire.
+- **Erreurs** : message générique pour l'utilisateur, détail dans `error_log`, jamais de message PDO à l'écran.
 
 ### Jeu d'essai et cas d'erreur provoqué
 
