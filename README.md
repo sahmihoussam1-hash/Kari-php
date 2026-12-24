@@ -89,6 +89,8 @@ Le fichier `config/db.php` centralise la connexion à la base. Toutes les pages 
 
 ### Jeu d'essai et cas d'erreur provoqué
 
+**Le fichier `sql/seed.sql`** insère des données fictives : 10 clients, 6 véhicules, 23 réservations, 18 paiements et 9 entretiens. Aucune donnée personnelle réelle n'est utilisée.
+
 **Connexion réussie** : la page d'accueil interroge la table `client` et affiche le nombre de clients.
 
 ![Connexion réussie](docs/captures/us01_connexion_ok.png)
