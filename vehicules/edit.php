@@ -5,13 +5,13 @@ $titre = 'Modifier un véhicule';
 $erreurs = [];
 $carburants = ['diesel', 'essence', 'hybride', 'electrique'];
 
-// 1. L'identifiant dans l'adresse doit être un entier positif
+
 $id = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT);
 if ($id === false || $id < 1) {
     redirect(BASE_URL . '/vehicules/index.php');
 }
 
-// 2. Chargement du véhicule (requête préparée, protégée)
+
 $vehicule = null;
 try {
     $requete = db()->prepare('SELECT * FROM vehicule WHERE id = :id');
@@ -22,12 +22,12 @@ try {
     $erreurs[] = 'Impossible de charger ce véhicule pour le moment.';
 }
 
-// Véhicule introuvable (et pas d'erreur de base) : retour à la liste
+
 if (!$vehicule && empty($erreurs)) {
     redirect(BASE_URL . '/vehicules/index.php');
 }
 
-// 3. Au départ, le formulaire contient les valeurs de la base
+
 $immatriculation = $vehicule['immatriculation'] ?? '';
 $marque          = $vehicule['marque'] ?? '';
 $modele          = $vehicule['modele'] ?? '';
@@ -37,7 +37,7 @@ $couleur         = $vehicule['couleur'] ?? '';
 $prix_jour       = $vehicule['prix_jour'] ?? '';
 $kilometrage     = $vehicule['kilometrage'] ?? '';
 
-// 4. Formulaire envoyé : on prend ce que l'utilisateur a tapé
+
 if ($vehicule && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $immatriculation = trim($_POST['immatriculation'] ?? '');
     $marque          = trim($_POST['marque'] ?? '');

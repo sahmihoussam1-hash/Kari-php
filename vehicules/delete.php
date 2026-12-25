@@ -3,7 +3,7 @@ require_once __DIR__ . '/../config/db.php';
 
 $titre = 'Suppression d\'un véhicule';
 
-// Cette page n'accepte que l'envoi d'un formulaire (POST)
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect(BASE_URL . '/vehicules/index.php');
 }
@@ -16,12 +16,12 @@ if ($id === false || $id < 1) {
 $message = '';
 
 try {
-    // Le véhicule a-t-il des réservations ?
+   
     $requete = db()->prepare('SELECT COUNT(*) FROM reservation WHERE vehicule_id = :id');
     $requete->execute(['id' => $id]);
     $nb_reservations = (int) $requete->fetchColumn();
 
-    // Et des entretiens ?
+  
     $requete = db()->prepare('SELECT COUNT(*) FROM entretien WHERE vehicule_id = :id');
     $requete->execute(['id' => $id]);
     $nb_entretiens = (int) $requete->fetchColumn();

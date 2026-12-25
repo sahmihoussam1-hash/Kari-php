@@ -1,5 +1,4 @@
--- Kraya : donnees d'essai (MySQL / MariaDB)
--- Donnees fictives uniquement. Montants en centimes.
+
 
 USE kraya;
 

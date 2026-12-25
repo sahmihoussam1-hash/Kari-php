@@ -5,7 +5,7 @@ $titre = 'Clients';
 $erreurs = [];
 $clients = [];
 
-// Mot recherché (facultatif), limité à 40 caractères
+
 $q = trim($_GET['q'] ?? '');
 if (mb_strlen($q) > 40) {
     $q = mb_substr($q, 0, 40);
@@ -15,7 +15,7 @@ try {
     $sql = 'SELECT id, nom, prenom, email, telephone, ville, date_permis FROM client';
 
     if ($q !== '') {
-        // Les % et _ saisis par l'utilisateur sont neutralisés, puis on entoure le mot de %
+        
         $motif = '%' . addcslashes($q, '%_\\') . '%';
         $requete = db()->prepare($sql . ' WHERE nom LIKE :q1 OR prenom LIKE :q2 ORDER BY nom, prenom');
         $requete->execute(['q1' => $motif, 'q2' => $motif]);

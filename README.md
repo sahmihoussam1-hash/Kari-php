@@ -210,7 +210,7 @@ Le bouton Supprimer envoie un formulaire en **POST** (et non un lien), avec une 
 
 ### Entretiens
 - Liste des entretiens avec filtre par véhicule et coût total des lignes affichées.
-- Ajout d'un entretien : véhicule, type (2 à 40 caractères), date prévue, date réalisée (facultative), coût en centimes (0 ou plus).
+- Ajout d'un entretei : vehicule, type (2 à 40 caractères), date prévue, date réalisée (facultative), coût en centimes (0 ou plus).
 
 ![Paiements d'une réservation](docs/captures/us04_paiements_liste.png)
 ![Paiement trop élevé](docs/captures/us04_paiement_depasse.png)

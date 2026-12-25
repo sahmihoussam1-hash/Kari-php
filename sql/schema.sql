@@ -1,5 +1,3 @@
--- Kraya : schema MySQL / MariaDB
--- Les montants sont en centimes (entiers), les dates au format AAAA-MM-JJ.
 
 CREATE DATABASE IF NOT EXISTS kraya
     CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

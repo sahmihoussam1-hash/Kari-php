@@ -4,13 +4,13 @@ require_once __DIR__ . '/../config/db.php';
 $titre = 'Modifier un client';
 $erreurs = [];
 
-// 1. L'identifiant dans l'adresse doit être un entier positif
+
 $id = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT);
 if ($id === false || $id < 1) {
     redirect(BASE_URL . '/clients/index.php');
 }
 
-// 2. Chargement du client (requête préparée, protégée)
+
 $client = null;
 try {
     $requete = db()->prepare('SELECT * FROM client WHERE id = :id');
@@ -21,12 +21,12 @@ try {
     $erreurs[] = 'Impossible de charger ce client pour le moment.';
 }
 
-// Client introuvable (et pas d'erreur de base) : retour à la liste
+
 if (!$client && empty($erreurs)) {
     redirect(BASE_URL . '/clients/index.php');
 }
 
-// 3. Au départ, le formulaire contient les valeurs de la base
+
 $nom         = $client['nom'] ?? '';
 $prenom      = $client['prenom'] ?? '';
 $telephone   = $client['telephone'] ?? '';
@@ -34,7 +34,6 @@ $email       = $client['email'] ?? '';
 $ville       = $client['ville'] ?? '';
 $date_permis = $client['date_permis'] ?? '';
 
-// 4. Formulaire envoyé : on prend ce que l'utilisateur a tapé
 if ($client && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $nom         = trim($_POST['nom'] ?? '');
     $prenom      = trim($_POST['prenom'] ?? '');

@@ -5,7 +5,7 @@ $erreurs = [];
 $resume = null;
 $paiements = [];
 
-// Sans reservation_id : liste de tous les paiements. Avec : une seule réservation.
+
 $global = !isset($_GET['reservation_id']);
 $reservation_id = null;
 

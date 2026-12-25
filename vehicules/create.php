@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $prix_jour       = trim($_POST['prix_jour'] ?? '');
     $kilometrage     = trim($_POST['kilometrage'] ?? '');
 
-    // Validation
+  
     if (!preg_match('/^[0-9]{5}-[A-Z]-[0-9]$/', $immatriculation)) {
         $erreurs[] = 'L\'immatriculation doit avoir le format 12345-A-6.';
     }

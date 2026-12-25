@@ -5,7 +5,7 @@ $statutsAutorises = ['enattente', 'confirmee', 'encours', 'terminee', 'annulee']
 $pdo              = db();
 $erreurs          = [];
 
-// Valeurs par défaut (pour réafficher le formulaire en cas d'erreur)
+
 $client_id          = '';
 $vehicule_id        =     '';
 $date_debut         = '';
@@ -14,7 +14,7 @@ $prix_jour_applique = '';
 $caution            = '0';
 $statut             =    'enattente';
 
-// Chargement des clients et véhicules pour les <select>
+
 $clients   = [];
 $vehicules = [];
 try {
@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $caution            = filter_input(INPUT_POST, 'caution', FILTER_VALIDATE_INT);
     $statut             = trim($_POST['statut'] ?? 'enattente');
 
-    // 1. Vérification des clés étrangères
+   
     if (!$client_id || $client_id <= 0) {
         $erreurs[] = 'Veuillez sélectionner un client valide.';
     }
@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $erreurs[] = 'Veuillez sélectionner un véhicule valide.';
     }
 
-    // 2. Vérification du format et de l'ordre des dates (date_fin > date_debut)
+
     $dDebut = DateTimeImmutable::createFromFormat('Y-m-d', $date_debut);
     $dFin   = DateTimeImmutable::createFromFormat('Y-m-d', $date_fin);
     $dateDebutValide = $dDebut && $dDebut->format('Y-m-d') === $date_debut;
@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $erreurs[] = 'La date de fin doit être strictement postérieure à la date de début.';
     }
 
-    // 3. Vérification des montants en centimes
+  
     if ($prix_jour_applique === false || $prix_jour_applique < 20000 || $prix_jour_applique > 80000) {
         $erreurs[] = 'Le prix par jour appliqué doit être un entier compris entre 20 000 et 80 000 centimes.';
     }
@@ -66,12 +66,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $erreurs[] = 'La caution doit être un entier compris entre 0 et 500 000 centimes.';
     }
 
-    // 4. Vérification du statut
+  
     if (!in_array($statut, $statutsAutorises, true)) {
         $erreurs[] = 'Le statut sélectionné n’est pas valide.';
     }
 
-       // 5. Vérification d'existence en base + insertion
+     
     if (empty($erreurs)) {
         try {
             $requete = $pdo->prepare('SELECT COUNT(*) FROM client WHERE id = :id');
@@ -86,7 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $erreurs[] = 'Le véhicule sélectionné n’existe pas.';
             }
 
-            // 6. Le véhicule ne doit pas être déjà réservé sur ces dates
+
             if (empty($erreurs) && $statut !== 'annulee') {
                 $requete = $pdo->prepare(
                     'SELECT COUNT(*) FROM reservation
@@ -105,7 +105,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
 
-            // 7. Tout est bon : on enregistre
+         
             if (empty($erreurs)) {
                 $requete = $pdo->prepare(
                     'INSERT INTO reservation

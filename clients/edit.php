@@ -3,13 +3,13 @@ require_once __DIR__ . '/../config/db.php';
 $titre = "Modifier un client";
 $erreurs =  [];
 
-// id dans l adresse doit etre un entier valide
+
 $id = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT);
 if ($id === false || $id < 1) {
     redirect(BASE_URL, '/clients/index.php');
 }
 
-// on change le client (requete prepare)
+
 $requete = db()->prepare('SELECT * FROM client WHERE id = :id');
 $requete->execute( ['id' => $id]);
 $client = $requete->fetch();
@@ -18,7 +18,7 @@ if (!$client) {
     redirect(BASE_URL, '/clients/index.php');
 }
 
-// au depart, le formulaire contient les valeurs de la base
+
 $nom = $client['nom'];
 $prenom = $client['prenom'];
 $telephone = $client['telephone'];
@@ -26,7 +26,7 @@ $email = $client['email'];
 $ville = $client['ville'];
 $date_permis = $client['date_permis'];
 
-//si le formulaire est envoyer on remplace par ce que l utilisateur a tape
+
 if ($_SERVER ['REQUEST_METHOD'] === 'POST') {
     $nom = trim($_POST['nom'] ?? '');
     $prenom = trim($_POST['prenom'] ?? '');

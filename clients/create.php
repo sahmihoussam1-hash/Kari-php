@@ -5,7 +5,7 @@ $titre = 'Nouveau client';
 $erreurs = [];
 $nom = $prenom = $telephone = $email = $ville = $date_permis = '';
 
-// Le formulaire a été envoyé ?
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nom         = trim($_POST['nom'] ?? '');
     $prenom      = trim($_POST['prenom'] ?? '');
@@ -14,7 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ville       = trim($_POST['ville'] ?? '');
     $date_permis = trim($_POST['date_permis'] ?? '');
 
-    // Validation : chaque problème est rangé dans $erreurs
+   
     if (mb_strlen($nom) < 2 || mb_strlen($nom) > 40) {
         $erreurs[] = 'Le nom doit contenir entre 2 et 40 caractères.';
     }
@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $erreurs[] = 'La date du permis n\'est pas valide (AAAA-MM-JJ).';
     }
 
-    // Aucune erreur : on enregistre avec une requête préparée
+
     if (empty($erreurs)) {
         try {
             $requete = db()->prepare(

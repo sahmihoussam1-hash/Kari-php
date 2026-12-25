@@ -6,7 +6,7 @@ $erreurs = [];
 $vehicules = [];
 $entretiens = [];
 
-// Filtre facultatif par véhicule
+
 $vehicule_id = filter_var($_GET['vehicule_id'] ?? '', FILTER_VALIDATE_INT);
 if ($vehicule_id === false || $vehicule_id <= 0) {
     $vehicule_id = null;

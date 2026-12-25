@@ -3,7 +3,7 @@ require_once __DIR__ . '/../config/db.php';
 
 $titre = 'Suppression d\'un client';
 
-// Cette page n'accepte que l'envoi d'un formulaire (POST)
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect(BASE_URL . '/clients/index.php');
 }
@@ -16,7 +16,7 @@ if ($id === false || $id < 1) {
 $message = '';
 
 try {
-    // Le client a-t-il des réservations ?
+   
     $requete = db()->prepare('SELECT COUNT(*) FROM reservation WHERE client_id = :id');
     $requete->execute(['id' => $id]);
     $nb = (int) $requete->fetchColumn();
