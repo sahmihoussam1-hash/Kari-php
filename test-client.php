@@ -9,3 +9,9 @@ $client2 = new Client('Bennani', 'Karim', '0600000002');
 echo htmlspecialchars($client->nomComplet()) . '<br>';
 echo htmlspecialchars($client2->nomComplet());
 echo '<br>' . htmlspecialchars($client->getTelephone());
+try {
+    $faux = new Client('A', 'Sara', '0682304696');
+    echo '<br>Client créé';
+} catch (InvalidArgumentException $e) {
+    echo '<br>' . htmlspecialchars($e->getMessage());
+}
