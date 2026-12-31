@@ -1,10 +1,10 @@
 <?php
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../classes/Client.php';
 
 $titre = 'Clients';
 $erreurs = [];
 $clients = [];
-
 
 $q = trim($_GET['q'] ?? '');
 if (mb_strlen($q) > 40) {
@@ -15,17 +15,22 @@ try {
     $sql = 'SELECT id, nom, prenom, email, telephone, ville, date_permis FROM client';
 
     if ($q !== '') {
-        
         $motif = '%' . addcslashes($q, '%_\\') . '%';
         $requete = db()->prepare($sql . ' WHERE nom LIKE :q1 OR prenom LIKE :q2 ORDER BY nom, prenom');
         $requete->execute(['q1' => $motif, 'q2' => $motif]);
     } else {
         $requete = db()->query($sql . ' ORDER BY nom, prenom');
     }
-    $clients = $requete->fetchAll();
+
+    foreach ($requete->fetchAll() as $ligne) {
+        $clients[] = new Client($ligne['nom'], $ligne['prenom'], $ligne['telephone'], (int) $ligne['id'],
+            $ligne['email'], $ligne['ville'], $ligne['date_permis']);
+    }
 } catch (PDOException $ex) {
     error_log('Liste clients : ' . $ex->getMessage());
     $erreurs[] = 'Impossible de charger les clients pour le moment.';
+} catch (InvalidArgumentException $ex) {
+    $erreurs[] = $ex->getMessage();
 }
 
 require_once __DIR__ . '/../includes/header.php';
@@ -64,21 +69,21 @@ require_once __DIR__ . '/../includes/header.php';
         <th class="pr-3">Date permis</th>
         <th>Actions</th>
     </tr>
-    <?php foreach ($clients as $c): ?>
+    <?php foreach ($clients as $client): ?>
         <tr class="border-b">
-            <td class="py-2 pr-3"><?= e($c['id']) ?></td>
-            <td class="pr-3"><?= e($c['nom']) ?></td>
-            <td class="pr-3"><?= e($c['prenom']) ?></td>
-            <td class="pr-3"><?= e($c['email']) ?></td>
-            <td class="pr-3"><?= e($c['telephone']) ?></td>
-            <td class="pr-3"><?= e($c['ville']) ?></td>
-            <td class="pr-3"><?= e($c['date_permis']) ?></td>
+            <td class="py-2 pr-3"><?= e($client->getId()) ?></td>
+            <td class="pr-3"><?= e($client->getNom()) ?></td>
+            <td class="pr-3"><?= e($client->getPrenom()) ?></td>
+            <td class="pr-3"><?= e($client->getEmail()) ?></td>
+            <td class="pr-3"><?= e($client->getTelephone()) ?></td>
+            <td class="pr-3"><?= e($client->getVille()) ?></td>
+            <td class="pr-3"><?= e($client->getDatePermis()) ?></td>
             <td class="whitespace-nowrap">
-                <a href="<?= BASE_URL ?>/clients/edit.php?id=<?= e($c['id']) ?>"
+                <a href="<?= BASE_URL ?>/clients/edit.php?id=<?= e($client->getId()) ?>"
                    class="bg-blue-600 text-white text-xs px-2 py-1 rounded hover:bg-blue-700">Modifier</a>
                 <form method="post" action="<?= BASE_URL ?>/clients/delete.php" class="inline"
                       onsubmit="return confirm('Supprimer ce client ?');">
-                    <input type="hidden" name="id" value="<?= e($c['id']) ?>">
+                    <input type="hidden" name="id" value="<?= e($client->getId()) ?>">
                     <button type="submit" class="bg-red-600 text-white text-xs px-2 py-1 rounded hover:bg-red-700">Supprimer</button>
                 </form>
             </td>
@@ -86,4 +91,5 @@ require_once __DIR__ . '/../includes/header.php';
     <?php endforeach; ?>
 </table>
 
-<?php require_once __DIR__ . '/../includes/footer.php'; ?>
+<?php require_once __DIR__ . '/../includes/footer.php';
+ ?>

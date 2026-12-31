@@ -5,8 +5,12 @@ class Client
     private string $prenom;
     private string $telephone;
     private ?int $id;
+    private ?string $email;
+    private ?string $ville;
+    private ?string $datePermis;
 
-    public function __construct($nom, $prenom, $telephone, ?int $id = null)
+    public function __construct(string $nom, string $prenom, string $telephone, ?int $id = null,
+        ?string $email = null, ?string $ville = null, ?string $datePermis = null)
     {
         if (mb_strlen($nom) < 2 || mb_strlen($nom) > 40) {
             throw new InvalidArgumentException('Le nom doit contenir entre 2 et 40 caractères.');
@@ -22,9 +26,12 @@ class Client
         $this->prenom = $prenom;
         $this->telephone = $telephone;
         $this->id = $id;
+        $this->email = $email;
+        $this->ville = $ville;
+        $this->datePermis = $datePermis;
     }
 
-    public function nomComplet()
+    public function nomComplet(): string
     {
         return $this->prenom . ' ' . $this->nom;
     }
@@ -47,5 +54,20 @@ class Client
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getEmail(): ?string
+    {
+        return $this->email;
+    }
+
+    public function getVille(): ?string
+    {
+        return $this->ville;
+    }
+
+    public function getDatePermis(): ?string
+    {
+        return $this->datePermis;
     }
 }
