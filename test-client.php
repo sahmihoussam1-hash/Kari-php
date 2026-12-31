@@ -21,3 +21,10 @@ try {
 } catch (InvalidArgumentException $e) {
     echo '<br>' . htmlspecialchars($e->getMessage());
 }
+
+try {
+    $c = new Client('1234', 'Houssam', '0600000003');
+    echo "ERREUR : le client 1234 a été créé !";
+} catch (InvalidArgumentException $e) {
+    echo "OK, bloqué : " . $e->getMessage();
+}

@@ -12,11 +12,11 @@ class Client
     public function __construct(string $nom, string $prenom, string $telephone, ?int $id = null,
         ?string $email = null, ?string $ville = null, ?string $datePermis = null)
     {
-        if (mb_strlen($nom) < 2 || mb_strlen($nom) > 40) {
-            throw new InvalidArgumentException('Le nom doit contenir entre 2 et 40 caractères.');
+        if (preg_match('/[0-9]/', $nom)) {
+            throw new InvalidArgumentException('Le nom ne doit pas contenir des chiffres.');
         }
         if (mb_strlen($prenom) < 2 || mb_strlen($prenom) > 40) {
-            throw new InvalidArgumentException('Le prénom doit contenir entre 2 et 40 caractères.');
+            throw new InvalidArgumentException('Le prénom ne doit pas contenir des chiffres.');
         }
         if (!preg_match('/^06[0-9]{8}$/', $telephone)) {
             throw new InvalidArgumentException('Le téléphone doit être au format 06XXXXXXXX.');
