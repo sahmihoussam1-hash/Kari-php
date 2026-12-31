@@ -4,21 +4,24 @@ class Client
     private string $nom;
     private string $prenom;
     private string $telephone;
+    private ?int $id;
 
-    public function __construct($nom, $prenom, $telephone)
+    public function __construct($nom, $prenom, $telephone, ?int $id = null)
     {
         if (mb_strlen($nom) < 2 || mb_strlen($nom) > 40) {
-            throw new InvalidArgumentException('Le nom doit etre contenir entre 2 et 40 caractères.');
-        }
-        $this->nom = $nom;
-        if (mb_strlen($prenom) < 2 || mb_strlen($prenom) > 40) {
             throw new InvalidArgumentException('Le nom doit contenir entre 2 et 40 caractères.');
         }
-        $this->prenom = $prenom;
-        if (!preg_match('/^06[0-9]{8}$/', $telephone)) {
-            throw new InvalidArgumentException('Le téléphone doit etre au format 06xxxxxxxx.');
+        if (mb_strlen($prenom) < 2 || mb_strlen($prenom) > 40) {
+            throw new InvalidArgumentException('Le prénom doit contenir entre 2 et 40 caractères.');
         }
+        if (!preg_match('/^06[0-9]{8}$/', $telephone)) {
+            throw new InvalidArgumentException('Le téléphone doit être au format 06XXXXXXXX.');
+        }
+
+        $this->nom = $nom;
+        $this->prenom = $prenom;
         $this->telephone = $telephone;
+        $this->id = $id;
     }
 
     public function nomComplet()
@@ -30,6 +33,7 @@ class Client
     {
         return $this->nom;
     }
+
     public function getPrenom(): string
     {
         return $this->prenom;
@@ -38,5 +42,10 @@ class Client
     public function getTelephone(): string
     {
         return $this->telephone;
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
     }
 }
